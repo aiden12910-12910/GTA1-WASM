@@ -6,21 +6,41 @@
   <title>GTA1 WASM</title>
   <style>
     :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif}
-    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#09111f;color:#f3f6fb}
-    main{width:min(680px,calc(100% - 40px));padding:42px;border:1px solid #29405d;border-radius:20px;background:#111d30;box-shadow:0 20px 70px #0006}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#09111f;color:#f3f6fb}
+    main{width:min(760px,100%);padding:clamp(24px,5vw,42px);border:1px solid #29405d;border-radius:20px;background:#111d30;box-shadow:0 20px 70px #0006}
     .eyebrow{color:#61d6d1;font-size:12px;letter-spacing:2px;font-weight:800}
     h1{margin:12px 0;font-size:clamp(42px,8vw,76px);letter-spacing:-2px}
     p{color:#9fb0c8;line-height:1.7}
-    .status{display:inline-block;margin-top:18px;padding:9px 12px;border:1px solid #6b579b;border-radius:7px;color:#c2adff;background:#2b2445;font-size:12px;font-weight:800;letter-spacing:1px}
-    a{color:#80deda}
+    .actions{display:grid;gap:14px;margin:28px 0}
+    .button{display:flex;align-items:center;justify-content:center;min-height:76px;padding:18px 22px;border:2px solid #4a719f;border-radius:14px;background:#1c3554;color:#eef6ff;text-align:center;text-decoration:none;font-size:18px;font-weight:850;letter-spacing:.4px;line-height:1.35;transition:transform .15s,background .15s,border-color .15s}
+    .button:hover,.button:focus-visible{transform:translateY(-2px);background:#274a73;border-color:#80deda;outline:none}
+    .button.secondary{background:#292342;border-color:#705e9e;color:#e6dcff}
+    .button.secondary:hover,.button.secondary:focus-visible{background:#382f5c;border-color:#b8a1ff}
+    .guide{margin-top:36px;padding-top:24px;border-top:1px solid #29405d;scroll-margin-top:24px}
+    .guide h2{font-size:24px}
+    .guide li,.guide p{color:#aebbd0;line-height:1.7}
+    a:not(.button){color:#80deda}
   </style>
 </head>
 <body>
   <main>
     <div class="eyebrow">GTA1 · BROWSER PROJECT</div>
     <h1>GTA1 WASM</h1>
-    <p>This standalone project is being prepared from the open-source Carnage3D engine. Original GTA1 game data is not included; use only files you are legally entitled to use.</p>
-    <a class="status" href="./web/carnage3D_wasm.html">OPEN CARNAGE3D WEB BUILD</a><p style="font-size:13px;color:#aebbd0;margin-top:12px">The demo data bundle is not included. Compatible GTA1 game data is required.</p>
+    <p>This standalone project uses the open-source Carnage3D engine. GTA1 game data is not included.</p>
+    <div class="actions">
+      <a class="button secondary" href="#import-guide">HOW DO I ADD GAME FILES?</a>
+      <a class="button" href="./web/carnage3D_wasm.html">OPEN CARNAGE3D PAGE</a>
+    </div>
+    <section class="guide" id="import-guide">
+      <h2>Game file import</h2>
+      <p><strong>Import is not available on this page yet.</strong> The large buttons above open this guide or the Carnage3D information page; they do not upload or install game files.</p>
+      <ol>
+        <li>Use GTA1 files you are allowed to use.</li>
+        <li>A regular game folder, disc image, or ZIP cannot be selected by the current web build.</li>
+        <li>The bundled WebAssembly loader was generated for a specific GTA24 demo data layout. GTA1 support needs a compatible data package and a rebuilt loader before the game can start.</li>
+      </ol>
+      <p>Game files should stay on your device; do not add them to this public GitHub repository. The upstream README describes the engine and its build setup.</p>
+    </section>
     <p>Upstream project: <a href="https://github.com/codenamecpp/carnage3d" target="_blank" rel="noopener">codenamecpp/carnage3d</a></p>
   </main>
 </body>
