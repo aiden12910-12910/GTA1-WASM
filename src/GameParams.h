@@ -1,0 +1,95 @@
+#pragma once
+
+#include "GameDefs.h"
+
+// defines manager that hold all game logic parameters
+class GameParams
+{
+public:
+    GameParams();
+
+    // reset all rules to default values
+    void SetToDefaults();
+
+public:
+    // game - commons
+    float mGamePlayerRespawnTime; // respawn time, seconds
+    float mGameRailwaysDamageDelay; // how long can to stand on railways without damage, seconds
+    float mGameGourangaComboTime; // max time between hare krishnas kills to continue gouranga combo, seconds
+    float mGameGroundSearchHeight; // ground search starts this much above object, meters
+
+    // pedestrians
+    float mPedestrianBoundsSphereRadius; // bounding sphere radius, meters
+    float mPedestrianTurnSpeed; // degrees per second
+    float mPedestrianTurnSpeedSlideOnCar; // degrees per second
+    float mPedestrianSlideOnCarSpeed; // meters per second
+    float mPedestrianSlideUnderCarSpeed; // meters per second
+    float mPedestrianWalkSpeed; // meters per second
+    float mPedestrianRunSpeed; // meters per second
+    float mPedestrianKnockedDownTime; // knocked down duration after the punch in face, seconds
+    float mPedestrianSpotTheCarDistance; // max distance to detect the car, meters
+    float mPedestrianFallDeathHeight; // pedestrian dies when drop height is more than this, meters
+    float mPedestrianFallMaxDistance; // pedestrian dies in air after this falling distance, meters
+    float mPedestrianFallStartHeight; // pedestrian falls only when ground is lower than this, meters
+    float mPedestrianStepHeight; // pedestrian steps onto ground that is not higher than this, meters
+    float mPedestrianStepBlockSpeed; // pedestrian at this speed or slower cannot go into higher ground, meters per second
+    float mPedestrianFallSpeed; // constant, meters per second
+    float mPedestrianFallMoveSpeed; // forward speed while falling, meters per second
+    float mPedestrianDrowningTime; // player only, other pedestrians drown at once, seconds
+    float mPedestrianBurnDuration; // time while pedestrian can live while burning, seconds
+    int mPedestrianMaxArmor; // max armor points
+
+    // traffic - common params
+    int mTrafficGenHareKrishnasPedsInterval; // number of traffic pedestrians to generate before next hare krishnas group
+    int mTrafficHareKrishnasGroupSize; // number of pedestrians in hare krishnas group
+
+    // traffic - pedestrians
+    int mTrafficGenMaxPeds; // max number of traffic pedestrians around the player
+    int mTrafficGenPedsChance; // chance to generate new traffic pedestrian on current turn
+    int mTrafficGenPedsMaxDistance; // maximum distance from player camera, blocks
+    float mTrafficGenPedsCooldownTime; // seconds between traffic generation
+
+    // traffic - cars
+    int mTrafficGenMaxCars; // max number of traffic cars around the player
+    int mTrafficGenCarsChance; // chance to generate new traffic car on current turn
+    int mTrafficGenCarsMaxDistance; // maximum distance from player camera, blocks
+    float mTrafficGenCarsCooldownTime; // seconds between traffic generation
+
+    // explosion
+    float mExplosionRadius; // how far explosion can do damage, meters
+
+    // vehicles
+    float mCarBurnDuration; // time before flame will go out by itself, seconds
+    float mCarSpeedPassengerCanEnter; // passenger can enter or exit vehicle only if speed is low
+    float mCarExplosionChainDelayTime; // delay before car explode, seconds
+    float mCarFallSpeed; // constant, meters per second
+    float mCarFallStartHeight; // vehicle falls only when ground is lower than this, meters
+    float mCarFallLookAheadTime; // ground check looks ahead this time, seconds
+    float mCarWallRestitution; // part of speed towards wall that vehicle keeps after hit
+    float mCarMinImpactSpeed; // slower hits do not bounce and do not damage, meters per second
+    float mCarRestSpeed; // car is at rest when it moves slower than this on each axis, meters per second
+    int mCarSkidMarksMaxCount; // max skid marks on map, 0 for no limit
+    int mCarBulletWreckDamage; // shooting a car at this or above damage wrecks it
+    // vehicles misc
+    float mTurretRotationSpeed; // tank/firetruck turret, degrees per second
+    float mCarHeightSlideUnderThreshold; // peds slide under cars taller than this height, jump over lower ones, meters
+
+    // broadcast events
+    float mBroadcastGunShotEventDuration; // how long event affects, seconds
+    float mBroadcastExplosionEventDuration;
+
+    // ai
+    float mAiReactOnGunshotsDistance; // how far pedestrians can hear gunshots
+    float mAiReactOnExplosionsDistance; // how far pedestrians can hear explosions
+    float mAiReactOnCarOnPavementDistance; // half size of box around car point where car on pavement scares pedestrians, meters
+
+    // hud
+    float mHudBigFontMessageShowDuration; // how long show 'wasted' on screen, seconds
+    float mHudCarNameShowDuration; // how long show car name on screen, seconds
+    float mHudDistrictNameShowDuration; // how long show district name on screen, seconds
+
+    // collision
+    float mSparksOnCarsContactThreshold; // how strong should the collision be for sparks to appear
+};
+
+extern GameParams gGameParams;

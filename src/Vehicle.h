@@ -1,0 +1,298 @@
+#pragma once
+
+#include "GameDefs.h"
+#include "PhysicsDefs.h"
+#include "GameObject.h"
+#include "Sprite2D.h"
+
+//////////////////////////////////////////////////////////////////////////
+
+enum eCarTire
+{
+    eCarTire_Front,
+    eCarTire_Rear,
+    eCarTire_COUNT
+};
+
+//////////////////////////////////////////////////////////////////////////
+
+// defines vehicle instance
+class Vehicle final: public GameObject, public SpriteAnimListener
+{
+    friend class GameObjectsManager;
+    friend class GameCheatsWindow;
+    friend class PhysicsManager;
+
+public:
+    // public for convenience, should not be modified directly
+    VehicleInfo* mCarInfo; // cannot be null
+    std::vector<Pedestrian*> mPassengers;
+    Pedestrian* mRemoteDriver = nullptr; // drives this RC car from other car
+    int mGroundClearancePixels = 3; // sort height above ground
+
+public:
+    // @param id: Unique object identifier, constant
+    Vehicle(GameObjectID id);
+
+    // override GameObject
+    void UpdateFrame() override;
+    void SimulationStep() override;
+    void DebugDraw(DebugRenderer& debugRender) override;
+    void HandleSpawn() override;
+    void HandleDespawn() override;
+    void HandleCollision(const Collision& collision) override;
+    void HandleCollisionWithMap(const MapCollision& collision) override;
+    void HandleFallingStarts() override;
+    void HandleFallsOnWater(float fallDistance) override;
+    void HandleFallsOnGround(float fallDistance) override;
+    bool ReceiveDamage(const DamageInfo& damageInfo) override;
+    bool ShouldCollide(GameObject* otherObject) const override;
+
+    // adds or removes car passenger
+    // @param pedestrian: Pedestrian, cannot be null
+    // @param carSeat: Target seat, does not do check if seat is already occupied, cannot be 'any'
+    void RegisterPassenger(Pedestrian* pedestrian, eCarSeat carSeat);
+    void UnregisterPassenger(Pedestrian* pedestrian);
+
+    bool HasPassengers() const;
+
+    // get car passengers
+    Pedestrian* GetCarDriver() const;
+    Pedestrian* GetFirstPassenger(eCarSeat carSeat) const;
+    
+    // Repair vehicle but only if it not wrecked
+    void Repair();
+
+    // Bike stands on its stand when rider gets off
+    void ParkBike();
+
+    // Rider gets on parked or fallen bike
+    void PickUpBike();
+
+    // doors animations
+    void OpenDoor(int doorIndex);
+    void CloseDoor(int doorIndex);
+
+    bool HasDoorAnimation(int doorIndex) const;
+    bool IsDoorOpened(int doorIndex) const;
+    bool IsDoorClosed(int doorIndex) const;
+    bool IsDoorOpening(int doorIndex) const;
+    bool IsDoorClosing(int doorIndex) const;
+    bool HasDoorsOpened() const;
+
+    bool HasHardTop() const;
+    bool CanResistElectricity() const;
+
+    // RC car collides only with RC cars and trains
+    bool IsModelCar() const;
+
+    // Train or tram
+    bool IsRailCar() const;
+
+    // Bus type (bus, coach, fire truck, tanker), juggernaut cab, train or tram
+    bool IsLongVehicle() const;
+
+    // Static car does not move and gets no damage from hits
+    void SetStatic(bool isStatic);
+
+    // emergency lights animation
+    bool HasEmergencyLightsAnimation() const;
+    bool IsEmergencyLightsEnabled() const;
+    void EnableEmergencyLights(bool isEnabled);
+
+    // get door index for specific seat
+    // @param carSeat: Seat identifier, 'any' treated as driver
+    int GetDoorIndexForSeat(eCarSeat carSeat) const;
+
+    // get position of specific door in local or world coords
+    // local coords is relative to car center
+    // @param doorIndex: Door
+    // @param out: Position in meters
+    bool GetDoorPosLocal(int doorIndex, glm::vec2& out) const;
+    bool GetDoorPos(int doorIndex, glm::vec2& out) const;
+
+    // get position of specific seat in local or world coords
+    // local coords is relative to car center
+    // @param carSeat: Seat
+    // @param out: Position in meters
+    bool GetSeatPosLocal(eCarSeat carSeat, glm::vec2& out) const;
+    bool GetSeatPos(eCarSeat carSeat, glm::vec2& out) const;
+    
+    bool IsSeatPresent(eCarSeat carSeat) const;
+
+    // Test whether vehicle is wrecked
+    bool IsWrecked() const;
+    bool IsBurn() const;
+    bool IsCriticalDamageState() const;
+
+    // Whether vehicle is fall in water
+    bool IsInWater() const;
+
+    // Get current vehicle damage level
+    int GetCurrentDamage() const;
+
+    // Get vehicle damage level at which vehicle explodes
+    int GetMaxDamage() const;
+
+    bool IsInAir() const;
+
+    // Get current vehicle speed in meters per hour
+    float GetCurrentSpeed() const;
+
+    // Get speed, pixels per tick
+    int GetSpeedPixels() const;
+
+    // Get collision box corners in local space
+    void GetChassisCornersLocal(glm::vec2 corners[4]) const;
+
+    // Whether collision box overlaps axis aligned box
+    bool IsChassisOverlappingBox(const glm::vec2& boxCenter, const glm::vec2& boxExtents) const;
+
+    // Whether car that moves on pavement scares pedestrian at position
+    // @param position: Pedestrian position, meters
+    bool IsScaringPedestrianAt(const glm::vec3& position) const;
+
+    // Car is out of control after hit with car or wall, it moves only with physics forces and ai driver does not move it
+    bool IsOutOfControl() const;
+
+    // Ai driver moves car, car does not steer or get tyre forces
+    bool IsDrivenByAi() const;
+
+private:
+    // override SpriteAnimListener
+    bool OnAnimFrameAction(SpriteAnimation* animation, int frameIndex, eSpriteAnimAction actionID) override;
+
+    void SetWrecked();
+    void Explode();
+    void SetupMassData();
+
+    // Get driver that sends control inputs, null when driver controls RC car
+    Pedestrian* GetControllingDriver() const;
+    void SetupDeltaAnimations();
+    void UpdateDeltaAnimations();
+    void UpdateEngineSound();
+    void UpdateSkidSound(int speed);
+    void UpdateSkidMarks();
+    void CreateSkidMark(const glm::vec2& localPosition, cxx::angle_t heading, int& bloodSkidMarks);
+    void UpdateHorn();
+
+    void SetRemap(int remapIndex);
+    void SetBurnEffectActive(bool isActive);
+    void UpdateBurnEffect();
+    void CreateTurret(cxx::angle_t turretAngle);
+    void DestroyTurret();
+    void UpdateTurret();
+    void SetTurretAngle(cxx::angle_t turretAngle);
+    glm::vec2 GetTurretMuzzlePosition() const;
+    void SetWaterJetActive(bool isActive);
+    void SetWaterJetLength(float jetLength);
+    void UpdateWaterJet(bool isActive);
+    void FireTankGun(Pedestrian* carDriver);
+    void UpdateDamageFromRailways();
+    void UpdateMapContactDamage();
+    void UpdateFallDamage();
+    void UpdateOutOfControl();
+
+    // Bike falls on side and its driver falls off
+    void KnockOverBike();
+    bool IsStandingBike() const;
+    void SetBikeSprite(int spriteOffset);
+
+    // Add damage, it stops at max damage
+    void AddDamage(int damage);
+
+    int ComputeCollisionDamage(const Vehicle* otherCar) const;
+
+    // Get speed before last simulation step, pixels per tick
+    int GetHitSpeedPixels() const;
+
+    // Break car part that is near the point
+    // @param worldPoint: Position, meters
+    void SetDamageDeltaAtPoint(const glm::vec2& worldPoint);
+
+    // Get engine force, it gets lower with damage
+    float GetCurrentThrust() const;
+
+    // Whether some chassis corner is on slope block
+    bool HasCornerOnSlope() const;
+
+    SpriteDeltaBits GetSpriteDeltas() const;
+
+    // physics stuff
+
+    void GetChassisCorners(glm::vec2 corners[4]) const;
+    void GetTireCorners(eCarTire tireID, glm::vec2 corners[4]) const;
+
+    struct DriveCtlState
+    {
+        float mSteerDirection = 0.0f;
+        float mDriveDirection = 0.0f;
+        bool mHandBrake = false;
+    };
+
+    void UpdateSteer(const DriveCtlState& currCtlState);
+    void UpdateTyreForces(const DriveCtlState& currCtlState);
+
+    // Apply tyre friction and drive force at tyre position
+    // @returns Lateral force
+    float ApplyTyreForce(eCarTire tireID, float forwardFriction, float lateralFriction, float driveForce);
+
+    // Get tire velocities
+    glm::vec2 GetTireLateralVelocity(eCarTire tireID) const;
+    glm::vec2 GetTireForwardVelocity(eCarTire tireID) const;
+
+    // Get tire forward direction and position in world space
+    glm::vec2 GetTirePosition(eCarTire tireID) const;
+    glm::vec2 GetTireForward(eCarTire tireID) const;
+    glm::vec2 GetTireLateral(eCarTire tireID) const;
+
+    glm::vec2 GetTireLocalPos(eCarTire tireID) const;
+    glm::vec2 GetTireLocalForward(eCarTire tireID) const;
+    glm::vec2 GetTireLocalLateral(eCarTire tireID) const;
+
+private:
+    SpriteAnimation mDoorsAnims[MAX_CAR_DOORS];
+    SpriteAnimation mEmergLightsAnim;
+    SpriteAnimation mDrivingDeltaAnim;
+    SpriteDeltaBits mDamageDeltaBits;
+    SpriteDeltaBits mPrevDeltaBits;
+
+    Decoration* mTurret = nullptr;
+    Decoration* mTurretBarrel = nullptr;
+    cxx::angle_t mTurretAngle;
+    glm::vec3 mTurretMountPosition; // turret pivot point, local space
+    float mTurretPivotOffset = 0.0f; // distance from the pivot point to the turret sprite center
+    float mTurretMuzzleOffset = 0.0f; // distance from the turret sprite center to the muzzle
+    std::vector<Decoration*> mWaterJetParts;
+    float mTankGunLastFireTime = 0.0f;
+
+    // active effects
+    Decoration* mFireEffect = nullptr;
+    float mBurnStartTime = 0.0f;
+    float mStandingOnRailwaysTimer = 0.0f; // how long standing on tracks, seconds
+    float mExplosionWaitTime = 0.0f;
+    float mFallDamagePixels = 0.0f; // fall pixels not counted as damage yet
+    float mFallPrevHeight = 0.0f;
+    bool mMapContact = false; // touched map in last simulation step
+    bool mPrevMapContact = false;
+    glm::vec2 mStepStartVelocity; // velocity before last simulation step, meters per second
+
+    int mRemapIndex = NO_REMAP;
+    int mSpriteIndex = 0;
+    int mCurrentDamage = 0;
+
+    bool mCarWrecked = false;
+    bool mStatic = false;
+    bool mBikeFallen = false;
+    bool mIsOutOfControl = false;
+
+    // physics params
+    float mFrontTireOffset = 0.0f; // steer
+    float mRearTireOffset = 0.0f; // drive
+    float mSteeringAngleRadians = 0.0f;
+    float mSteeringAngleWorld = 0.0f; // front tyres direction in world space, radians
+    float mSkidValue = 0.0f; // sum of tyres lateral forces
+    float mSkidMarkTime = 0.0f; // time to next skid mark, seconds
+    int mBloodSkidMarks[2] = {}; // blood skid marks left for each rear tyre
+    DriveCtlState mCtlState;
+};

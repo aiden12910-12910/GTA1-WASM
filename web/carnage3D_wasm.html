@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en-us">
   <head>
     <meta charset="utf-8">
@@ -28,6 +28,10 @@
     <script type='text/javascript'>
       var Module = {
         preRun: [],
+        locateFile: function(path) {
+          if (path === 'carnage3D.data') return 'https://example.invalid/carnage3D.data';
+          return path;
+        },
         postRun: [],
         print: (function() {
           var element = document.getElementById('output');
@@ -81,9 +85,9 @@
           if (text) Module.printErr('[post-exception status] ' + text);
         };
       };
+      Module.setStatus('GTA1 game data required. The upstream demo data bundle is not included.');
     </script>
     <script async type="text/javascript" src="carnage3D.js"></script>
-  <p style="font-family:Arial,sans-serif;color:#aaa;text-align:center">This build requires compatible GTA1 game data. The upstream demo data bundle is not included in this repository.</p>
   </body>
 </html>
 

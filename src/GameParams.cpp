@@ -1,0 +1,83 @@
+#include "stdafx.h"
+#include "GameParams.h"
+
+GameParams gGameParams;
+
+GameParams::GameParams()
+{
+    SetToDefaults();
+}
+
+void GameParams::SetToDefaults()
+{
+    // todo: move to config
+
+    // game - commons
+    mGamePlayerRespawnTime = 6.0f;
+    mGameRailwaysDamageDelay = 1.5f;
+    mGameGourangaComboTime = 0.56f;
+    mGameGroundSearchHeight = Convert::PixelsToMeters(32);
+
+    // pedestrians
+    mPedestrianBoundsSphereRadius = Convert::MapUnitsToMeters(0.10f);
+    mPedestrianTurnSpeed = 260.0f;
+    mPedestrianTurnSpeedSlideOnCar = 120.0f;
+    mPedestrianSlideOnCarSpeed = Convert::PixelsPerTickToMetersPerSecond(4.0f);
+    mPedestrianSlideUnderCarSpeed = Convert::PixelsPerTickToMetersPerSecond(1.0f);
+    mPedestrianWalkSpeed = Convert::MapUnitsToMeters(0.5f);
+    mPedestrianRunSpeed = Convert::MapUnitsToMeters(1.5f);
+    mPedestrianSpotTheCarDistance = Convert::MapUnitsToMeters(3.0f);
+    mPedestrianKnockedDownTime = 3.0f;
+    mPedestrianFallDeathHeight = Convert::PixelsToMeters(114); // 49 ticks of fall and 16 px to ground
+    mPedestrianFallMaxDistance = Convert::PixelsToMeters(100); // 50 ticks of fall, 2 health each
+    mPedestrianFallStartHeight = Convert::PixelsToMeters(16);
+    mPedestrianStepHeight = Convert::PixelsToMeters(16);
+    mPedestrianStepBlockSpeed = Convert::PixelsPerTickToMetersPerSecond(3.0f);
+    mPedestrianFallSpeed = Convert::PixelsPerTickToMetersPerSecond(2.0f);
+    mPedestrianFallMoveSpeed = Convert::PixelsPerTickToMetersPerSecond(1.0f);
+    mPedestrianDrowningTime = 1.46f;
+    mPedestrianBurnDuration = 4.0f;
+    mPedestrianMaxArmor = 3;
+    // traffic - common
+    mTrafficGenHareKrishnasPedsInterval = 100;
+    mTrafficHareKrishnasGroupSize = 7;
+    // traffic - pedestrians
+    mTrafficGenMaxPeds = 20;
+    mTrafficGenPedsChance = 50;
+    mTrafficGenPedsMaxDistance = 2;
+    mTrafficGenPedsCooldownTime = 1.5f;
+    // traffic - cars
+    mTrafficGenMaxCars = 12;
+    mTrafficGenCarsChance = 65;
+    mTrafficGenCarsMaxDistance = 4;
+    mTrafficGenCarsCooldownTime = 3.0f;
+    // explosion
+    mExplosionRadius = Convert::MapUnitsToMeters(1.0f);
+    // vehicles
+    mCarBurnDuration = 20.0f;
+    mCarSpeedPassengerCanEnter = 8.0f;
+    mCarExplosionChainDelayTime = 0.5f;
+    mCarFallSpeed = Convert::PixelsPerTickToMetersPerSecond(8.0f);
+    mCarFallStartHeight = Convert::PixelsToMeters(32);
+    mCarFallLookAheadTime = 0.043f; // 1 tick
+    mCarWallRestitution = 0.625f;
+    mCarMinImpactSpeed = Convert::PixelsPerTickToMetersPerSecond(1.0f);
+    mCarRestSpeed = Convert::PixelsPerTickToMetersPerSecond(0.1f);
+    mCarSkidMarksMaxCount = 0; // original game has 200
+    mCarBulletWreckDamage = 75;
+    mTurretRotationSpeed = 120.0f;
+    mCarHeightSlideUnderThreshold = Convert::PixelsToMeters(20);
+    // broadcast events
+    mBroadcastGunShotEventDuration = 1.0f;
+    mBroadcastExplosionEventDuration = 1.5f;
+    // ai
+    mAiReactOnGunshotsDistance = Convert::MapUnitsToMeters(4.0f);
+    mAiReactOnExplosionsDistance = Convert::MapUnitsToMeters(5.0f);
+    mAiReactOnCarOnPavementDistance = Convert::PixelsToMeters(64);
+    // hud
+    mHudBigFontMessageShowDuration = 3.0f;
+    mHudCarNameShowDuration = 3.0f;
+    mHudDistrictNameShowDuration = 3.0f;
+    // collision
+    mSparksOnCarsContactThreshold = 60.0f;
+}
