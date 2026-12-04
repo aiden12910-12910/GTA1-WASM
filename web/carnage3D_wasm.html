@@ -1,94 +1,29 @@
 <!doctype html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Emscripten-Generated Code</title>
-    <style>
-      body {
-        font-family: arial;
-        margin: 0;
-        padding: none;
-      }
-
-      .emscripten { padding-right: 0; margin-left: auto; margin-right: auto; display: block; }
-      div.emscripten { text-align: center; }      
-      div.emscripten_border { border: 1px solid black; }
-      /* the canvas *must not* have any border or padding, or mouse coords will be wrong */
-      canvas.emscripten { border: 0px none; background-color: black; }
-
-    </style>
-  </head>
-  <body>
-    
-    <div class="emscripten_border">
-      <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex=-1></canvas>
-    </div>
-
-    <script type='text/javascript'>
-      var Module = {
-        preRun: [],
-        locateFile: function(path) {
-          if (path === 'carnage3D.data') return 'https://example.invalid/carnage3D.data';
-          return path;
-        },
-        postRun: [],
-        print: (function() {
-          var element = document.getElementById('output');
-          if (element) element.value = ''; // clear browser cache
-          return function(text) {
-            if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
-            console.log(text);
-            if (element) {
-              element.value += text + "\n";
-              element.scrollTop = element.scrollHeight; // focus on bottom
-            }
-          };
-        })(),
-        printErr: function(text) {
-          if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
-          console.error(text);
-        },
-        canvas: (function() {
-          var canvas = document.getElementById('canvas');
-
-          // As a default initial behavior, pop up an alert when webgl context is lost. To make your
-          // application robust, you may want to override this behavior before shipping!
-          // See http://www.khronos.org/registry/webgl/specs/latest/1.0/#5.15.2
-          canvas.addEventListener("webglcontextlost", function(e) { alert('WebGL context lost. You will need to reload the page.'); e.preventDefault(); }, false);
-
-          return canvas;
-        })(),
-        setStatus: function(text) {
-          if (!Module.setStatus.last) Module.setStatus.last = { time: Date.now(), text: '' };
-          if (text === Module.setStatus.last.text) return;
-          var m = text.match(/([^(]+)\((\d+(\.\d+)?)\/(\d+)\)/);
-          var now = Date.now();
-          if (m && now - Module.setStatus.last.time < 30) return; // if this is a progress update, skip it if too soon
-          Module.setStatus.last.time = now;
-          Module.setStatus.last.text = text;
-          if (m) {
-            text = m[1];
-          }
-        },
-        totalDependencies: 0,
-        monitorRunDependencies: function(left) {
-          this.totalDependencies = Math.max(this.totalDependencies, left);
-          Module.setStatus(left ? 'Preparing... (' + (this.totalDependencies-left) + '/' + this.totalDependencies + ')' : 'All downloads complete.');
-        }
-      };
-      Module.setStatus('Downloading...');
-      window.onerror = function(event) {
-        // TODO: do not warn on ok events like simulating an infinite loop or exitStatus
-        Module.setStatus('Exception thrown, see JavaScript console');
-        Module.setStatus = function(text) {
-          if (text) Module.printErr('[post-exception status] ' + text);
-        };
-      };
-      Module.setStatus('GTA1 game data required. The upstream demo data bundle is not included.');
-    </script>
-    <script async type="text/javascript" src="carnage3D.js"></script>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carnage3D · GTA1 WASM</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#09111f;color:#f3f6fb}
+    main{width:min(680px,100%);padding:clamp(24px,5vw,42px);border:1px solid #29405d;border-radius:20px;background:#111d30;box-shadow:0 20px 70px #0006}
+    .eyebrow{color:#61d6d1;font-size:12px;letter-spacing:2px;font-weight:800}
+    h1{margin:12px 0;font-size:clamp(34px,8vw,58px);letter-spacing:-2px}
+    p{color:#aebbd0;line-height:1.7}
+    .notice{margin:24px 0;padding:16px;border:1px solid #755d2d;border-radius:12px;background:#302919;color:#f2d99c;line-height:1.6}
+    a{color:#80deda}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">OPEN SOURCE ENGINE · WEBASSEMBLY</div>
+    <h1>Carnage3D</h1>
+    <p>The Carnage3D engine and browser runtime are in place. The original GTA game files are separate from the engine and are not included here.</p>
+    <div class="notice"><strong>Game data required</strong><br>This page is not starting the game because no compatible GTA1 data has been added. The upstream demo data bundle is intentionally omitted.</div>
+    <p>Use only game files you are allowed to use. See the <a href="../CARNAGE3D-README.md">project notes</a> and <a href="https://github.com/codenamecpp/carnage3d" target="_blank" rel="noopener">upstream Carnage3D repository</a>.</p>
+    <p><a href="../">Back to GTA1 WASM project page</a></p>
+  </main>
+</body>
 </html>
-
-
